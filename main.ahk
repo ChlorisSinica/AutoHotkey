@@ -51,6 +51,7 @@ global EnableOthers               := 0
 global EnableBrowser              := 0
 global EnablePPT                  := 0
 global EnableExcel                := 0
+global EnableClipDict             := 1
 global EnableMouseCursorMode      := 0
 global MouseBtn_XB1SuppressSingle := false
 global MouseBtn_XB2SuppressSingle := false
@@ -72,15 +73,6 @@ vk1C & F5::OCR_CaptureAndRead()
 vk1C & F6::OCR_ReadClipboard()
 *^+!Esc::Emergency_ReleaseAllInputs()
 $^+c::CopyPlainText()
-^+!1::ClipReplace_Open(1)  ; クリップボード辞書置換 (辞書1～9)
-^+!2::ClipReplace_Open(2)
-^+!3::ClipReplace_Open(3)
-^+!4::ClipReplace_Open(4)
-^+!5::ClipReplace_Open(5)
-^+!6::ClipReplace_Open(6)
-^+!7::ClipReplace_Open(7)
-^+!8::ClipReplace_Open(8)
-^+!9::ClipReplace_Open(9)
 ^+!F1::TypeText_Open()  ; 登録文字列をキー入力 (貼り付け禁止欄向け)
 #If WinActive("機能設定")
     Escape::Settings_Close()
@@ -357,6 +349,26 @@ MouseBtn_ResetState() {
 #If (EnableExcel && WinActive("ahk_exe EXCEL.EXE"))
     ^Tab::  Send ^{PgDn}
     ^+Tab:: Send ^{PgUp}
+#If
+
+; ==========================================================
+; ----- Clipboard Dictionary -----
+; ==========================================================
+; PPT ブロックより後に定義し、PowerPoint 上の Ctrl+Shift+Alt+5/7 は PPT 側を優先する
+#If (EnableClipDict)
+    ^+!1::  ClipReplace_Open(1)
+    ^+!2::  ClipReplace_Open(2)
+    ^+!3::  ClipReplace_Open(3)
+    ^+!4::  ClipReplace_Open(4)
+    ^+!5::  ClipReplace_Open(5)
+    ^+!6::  ClipReplace_Open(6)
+    ^+!7::  ClipReplace_Open(7)
+    ^+!8::  ClipReplace_Open(8)
+    ^+!9::  ClipReplace_Open(9)
+#If
+
+#If (ClipReplace_GuiHwnd && WinActive("ahk_id " . ClipReplace_GuiHwnd))
+    ^Enter::    ClipReplace_Paste()
 #If
 
 ; ==========================================================
