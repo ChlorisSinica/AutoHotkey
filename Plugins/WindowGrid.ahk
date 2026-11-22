@@ -102,18 +102,19 @@ Grid_Resize(Dimension, Delta) {
     if !hwnd
         return
     State := Grid_GetRawState(hwnd)
+    if !IsObject(State)
+        return
+    target := Grid_GetResizeTarget(State, Dimension, Delta)
+    Grid_SetWindow(hwnd, State, State.gx, State.gy, target.gw, target.gh)
+}
+
+Grid_GetResizeTarget(State, Dimension, Delta) {
     TargetW := State.gw
     TargetH := State.gh
     if (Dimension = "Width") {
-        if (Delta < 0 && State.rawW > State.gw + 0.1) {
-        } else {
-            TargetW += Delta
-        }
+        TargetW := Grid_GetNextSpan(State.rawW, State.PitchW, Delta)
     } else {
-        if (Delta < 0 && State.rawH > State.gh + 0.1) {
-        } else {
-            TargetH += Delta
-        }
+        TargetH := Grid_GetNextSpan(State.rawH, State.PitchH, Delta)
     }
     if (TargetW < 1)
         TargetW := 1
@@ -125,7 +126,20 @@ Grid_Resize(Dimension, Delta) {
     if (State.gy + TargetH > GRID_ROWS) {
         TargetH := GRID_ROWS - State.gy
     }
-    Grid_SetWindow(hwnd, State, State.gx, State.gy, TargetW, TargetH)
+    return {gw: TargetW, gh: TargetH}
+}
+
+Grid_GetNextSpan(rawSpan, pitch, delta) {
+    ; 整数マス付近の最大2pxの差は、配置時のピクセル丸め誤差として扱う。
+    ; 小さいセルでも許容幅が広がりすぎないよう0.1マスを上限にする。
+    tolerance := Min(0.1, 2 / pitch)
+    nearest := Round(rawSpan)
+    if (Abs(rawSpan - nearest) <= tolerance + 0.000000001)
+        rawSpan := nearest
+
+    ; 先に四捨五入すると、1.5マスからの拡大が3マスまで飛んでしまう。
+    ; 実サイズから操作方向にある次の整数マスへ進む。
+    return (delta > 0) ? Floor(rawSpan) + delta : Ceil(rawSpan) + delta
 }
 
 Grid_GetRawState(hwnd) {

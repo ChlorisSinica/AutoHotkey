@@ -7,6 +7,8 @@ KeyActions["F1"]["instagram.com"]     := Func("SaveCookiesCurrentSite")
 KeyActions["F1"]["music.youtube.com"] := Func("SaveCookiesCurrentSite")
 KeyActions["F1"]["supjav.com"]        := Func("SaveCookiesCurrentSite")
 KeyActions["F1"]["abema.tv"]          := Func("SaveCookiesCurrentSite")
+; FANY: media_downloader の --fany-cookies 既定 (C:\myApp\Cookies\online-ticket.yoshimoto.co.jp.txt) と同じ名前で保存される
+KeyActions["F1"]["online-ticket.yoshimoto.co.jp"] := Func("SaveCookiesCurrentSite")
 global Browser_PDFZoomDebugEnabled    := false
 global Browser_PDFZoomDebugLogDir     := A_ScriptDir . "\.claude"
 global Browser_PDFZoomDebugLogPath    := Browser_PDFZoomDebugLogDir . "\pdf_zoom_debug.log"
@@ -49,22 +51,8 @@ GetBrowserURL() {
 }
 
 CopyPlaneURL() {
-    ClipSaved := ClipboardAll
-    Clipboard := ""
-    Send, ^c
-    ClipWait, 0.5
-    if ErrorLevel
-    {
-        ClipboardWrite(ClipSaved)
-        return
-    }
-
-    ; 変数経由で書き戻すことで、HTML情報を削除してテキストのみにする
-    UrlText := Clipboard
-    Clipboard := ""
-    ClipboardWrite(UrlText)
-
-    ClipSaved := ""
+    ; Compatibility for callers of the former browser-only helper.
+    return CopyPlainText()
 }
 
 Browser_DebugInit() {

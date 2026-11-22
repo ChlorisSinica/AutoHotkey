@@ -20,6 +20,9 @@ SetBatchLines, -1
 #Include %A_ScriptDir%\Plugins\UIA_Utils.ahk
 #Include %A_ScriptDir%\Plugins\Application.ahk
 #Include %A_ScriptDir%\Plugins\AppInit.ahk
+#Include %A_ScriptDir%\Plugins\Clipboard.ahk
+#Include %A_ScriptDir%\Plugins\ClipReplace.ahk
+#Include %A_ScriptDir%\Plugins\TypeText.ahk
 #Include %A_ScriptDir%\Plugins\Browser.ahk
 #Include %A_ScriptDir%\Plugins\GetAuth.ahk
 #Include %A_ScriptDir%\Plugins\Hotstring.ahk
@@ -68,6 +71,17 @@ vk1C & F4::Debug_DumpToClipboard()
 vk1C & F5::OCR_CaptureAndRead()
 vk1C & F6::OCR_ReadClipboard()
 *^+!Esc::Emergency_ReleaseAllInputs()
+$^+c::CopyPlainText()
+^+!1::ClipReplace_Open(1)  ; クリップボード辞書置換 (辞書1～9)
+^+!2::ClipReplace_Open(2)
+^+!3::ClipReplace_Open(3)
+^+!4::ClipReplace_Open(4)
+^+!5::ClipReplace_Open(5)
+^+!6::ClipReplace_Open(6)
+^+!7::ClipReplace_Open(7)
+^+!8::ClipReplace_Open(8)
+^+!9::ClipReplace_Open(9)
+^+!F1::TypeText_Open()  ; 登録文字列をキー入力 (貼り付け禁止欄向け)
 #If WinActive("機能設定")
     Escape::Settings_Close()
 #If
@@ -108,8 +122,8 @@ vk1C & F6::OCR_ReadClipboard()
     vk1C & k::         Main_HandleVk1cMove("Down")
     vk1C & l::         Main_HandleVk1cMove("Right")
     vk1C & u::         Main_HandleVk1cClick("Left")
-    vk1C & o::         Main_HandleVk1cClick("Middle")
-    vk1C & sc033::     Main_HandleVk1cClick("Right")
+    vk1C & o::         Main_HandleVk1cClick("Right")
+    vk1C & sc033::     Main_HandleVk1cClick("Middle")
     vk1C & m::         Cursor_ScrollStart("UP")
     vk1C & sc034::     Cursor_ScrollStart("Down")
     vk1C & i Up::      Cursor_KeyUp("Up")
@@ -284,7 +298,6 @@ MouseBtn_ResetState() {
 ; ----- Browser -----
 ; ==========================================================
 #If (EnableBrowser && WinActive("ahk_group BrowserGroup"))
-    ^+c::       CopyPlaneURL()
     $^sc073::   TogglePDFZoom()
     F1::        RunSiteSpecificKey("{F1}", KeyActions["F1"])
     F2::        RunSiteSpecificKey("{F2}", KeyActions["F2"])

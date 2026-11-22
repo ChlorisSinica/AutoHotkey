@@ -1842,13 +1842,15 @@ SUI_InitHelpData() {
     h.Push(SUI_HelpItem("変換 + X", "WoWs 用 N 長押し解除", "WoWs_StopNHold()", othersWhen . " かつ World of Warships がアクティブ", "", "vk1C & x::WoWs_StopNHold()", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Win+Ctrl+Alt+Backspace", "CapsLock OFF", "CapsLock_SetState(false)", othersWhen, "", "^!#Backspace::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Win+Ctrl+Alt+Delete", "CapsLock ON", "CapsLock_SetState(true)", othersWhen, "", "^!#Delete::", 1, 1, mainFile))
+    h.Push(SUI_HelpItem("Ctrl+Shift+C", "プレーンテキストコピー", "CopyPlainText()", "常時", "選択内容をコピーしHTML・RTF書式を除去。コピー失敗時は元の内容を復元", "$^+c::", 1, 1, mainFile))
+    h.Push(SUI_HelpItem("Ctrl+Shift+Alt+1～9", "クリップボード辞書置換", "ClipReplace_Open(n)", "常時 (PowerPoint の 5/7 を除く)", "辞書nで置換するGUIを開く。GUI上で辞書を編集可能", "^+!1::", 0, 9, mainFile))
+    h.Push(SUI_HelpItem("Ctrl+Shift+Alt+F1", "登録文字列をキー入力", "TypeText_Open()", "常時", "貼り付け禁止のパスワード欄向け。内容はDPAPIで暗号化して保存", "^+!F1::", 0, 1, mainFile))
     d["EnableOthers"] := h
 
     h := []
     h.Push(SUI_HelpItem("Ctrl+\", "PDFズーム切替", "TogglePDFZoom()", browserWhen, "", "$^sc073::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("F1", "サイト固有キー", "RunSiteSpecificKey(""{F1}"", KeyActions[""F1""])", browserWhen, "", "F1::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("F2", "サイト固有キー", "RunSiteSpecificKey(""{F2}"", KeyActions[""F2""])", browserWhen, "", "F2::", 1, 1, mainFile))
-    h.Push(SUI_HelpItem("Ctrl+Shift+C", "プレーンURLコピー", "CopyPlaneURL()", browserWhen, "", "^+c::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("F8", "全タブURL取得", "GetAllEdgeURLs(false)", browserWhen, "", "F8::", 1, 1, mainFile))
     d["EnableBrowser"] := h
 

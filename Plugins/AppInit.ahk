@@ -82,23 +82,6 @@ App_StopRuntimeDialogWatcher(exitReason := "", exitCode := 0) {
 }
 
 ; ==========================================================
-; --- クリップボード安全書き込み ---
-; --- SetClipboardData 競合時にリトライ。ClipboardAll バイナリ対応。
-; ==========================================================
-ClipboardWrite(ByRef data, retries := 5) {
-    Loop, %retries% {
-        try {
-            Clipboard := data
-            return true
-        } catch {
-            if (A_Index < retries)
-                Sleep, 30
-        }
-    }
-    return false
-}
-
-; ==========================================================
 ; --- OnError 安全ネット ---
 ; --- 全ランタイムエラーをログに記録してからデフォルト処理に渡す。
 ; --- クリップボード競合エラーは既知のため抑制する。
