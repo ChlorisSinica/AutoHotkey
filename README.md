@@ -8,6 +8,36 @@ vk1c(変換キー) + F1の設定欄でON/OFFが可能です．
 
 `Ctrl+Shift+C` は全アプリ共通で、選択内容をコピーしてHTML・RTFなどの書式を除去します。ブラウザ機能のON/OFFには依存しません。コピーできない場合やテキスト以外の場合は元のクリップボードを復元します。Windows Terminal・コンソール・minttyではアプリの `Ctrl+Shift+C` を、それ以外では `Ctrl+C` を使います。
 
+## ドック着脱時のウィンドウ整列
+
+`Plugins/DisplayLayout.ahk`。モニター構成が変わったとき（ドックの抜き差し、スリープ復帰など）に、ウィンドウの配置を自動で整えます。
+
+- **整えるタイミング:** 構成が変わってから約3秒後に整え、その4秒後にもう一度確認します。Windows 自身が配置を戻すのが遅れることがあるためです。
+- **外部モニターがある構成:** その構成で最後に記録した配置へ戻します。最大化・最小化の状態と、どのモニターにあったかも戻します。
+  - 配置は外部モニターがある間、5秒ごとに記録して `config/display_layout_state.tsv` に保存します。
+  - AHK を再読み込みしても戻せます。PC を再起動するとウィンドウの識別番号が変わるので、再起動前の配置には戻りません。
+- **内蔵画面だけの構成:** 作業領域からはみ出したウィンドウを、収まる大きさまで縮めて内側へ寄せます。
+  - 最大化中のウィンドウはそのままです。
+  - 最小化中のウィンドウは、元に戻したときに画面内に収まるよう位置を直します。
+- **対象外のウィンドウ:** 対象は Alt+Tab に出る通常のウィンドウです。次のものは動かしません。
+  - ダイアログ
+  - 枠の無い全画面のウィンドウ（Moonlight など）
+  - 管理者権限で動くウィンドウ（通常権限の AHK からは動かせません）
+  - 応答していないウィンドウ
+- **アクティブなウィンドウ:** 最大化を戻すときはそのウィンドウが一度アクティブになるので、最後に元のアクティブウィンドウへ戻します。
+- **古いアプリ（システム DPI 対応）:** 拡大率の違うモニターの境目で大きさが崩れるのを防ぐため、見えない枠ごと1枚のモニターに収めて動かします。そのため画面の端では数px 狭くなります。
+- **トレイメニュー:**
+  - 「ドック着脱でウィンドウを整える」: ON/OFF（`[DisplayLayout] Enabled` に保存）
+  - 「ウィンドウ配置を今すぐ整える」
+  - 「画面配置ログを開く」: `.claude/display_layout.log`
+- **設定（`config/indicator_settings.ini`）:**
+  - `[DisplayLayout] SettleMs`: 構成が変わってから整えるまでの待ち時間（ミリ秒）
+  - `[DisplayLayout] VerifyMs`: 1回目から確認の2回目までの待ち時間（ミリ秒）
+  - `[DisplayLayout] SnapshotMs`: 配置を記録する間隔（ミリ秒）
+  - `[Debug] DisplayLayout`: ログの ON/OFF
+- **おすすめの Windows 設定:** 「設定 > システム > ディスプレイ > 複数のディスプレイ」の「モニターが切断されたときにウィンドウを最小化する」を OFF にしてください。ドックを外したとき、ウィンドウが最小化されずに内蔵画面に収まって並びます。ON のままでも、元に戻したときに画面内に収まる位置になります。
+- **テスト:** `AutoHotkeyU64.exe /ErrorStdOut /CP65001 tests\DisplayLayout.test.ahk`
+
 ## クリップボード辞書置換
 
 `Ctrl+Shift+Alt+1～9` で、クリップボードのテキストを辞書1～9の対応関係で一括置換するGUIを開きます（PowerPoint機能ON時の `5`・`7` はPowerPoint側が優先）。
@@ -117,7 +147,9 @@ BracketWrap 廃止に伴い、`Lib/UiaMonitor/` は repo から削除しまし�
 - A top-level hotkey definition in an included file can end the auto-execute section before later lines such as `TrayTip`, config load, or other initialization.
 - Keep context-sensitive hotkeys in `main.ahk` after startup initialization, or register them later from functions.
 - This can silently break later initialization and make unrelated hotkeys appear dead.
-- Prefer function timers such as `SetTimer, % Func("MyHandler"), -10` instead of label timers in plugin files.
+- Prefer function timers instead of label timers in plugin files: `SetTimer, MyHandler, -10`. When no label has that name, AHK v1 calls the function `MyHandler`.
+- For a bound function, store it in a variable first: `fn := Func("MyHandler").Bind(arg)`, then `SetTimer, %fn%, -10`.
+- Do not write `SetTimer, % Func("MyHandler"), -10`. AHK v1 rejects it at run time with "Parameter #1 invalid".
 
 
 ## 初めての方へ

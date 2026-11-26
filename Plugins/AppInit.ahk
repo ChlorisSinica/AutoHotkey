@@ -37,6 +37,8 @@ App_Init() {
     Cursor_RegisterHotkeys(Cursor_GetHotkeyConfig())
     ; PowerPoint のキャプション監視を開始する。
     PPT_CaptionInit()
+    ; ドック着脱（モニター構成の変化）でウィンドウ配置を整える。設定読み込み後に呼ぶ。
+    DisplayLayout_Init()
 }
 
 App_ShowReloadNotification() {
@@ -55,9 +57,11 @@ App_StartRuntimeDialogWatcher() {
     if !FileExist(watcherPath)
         return false
 
+    ; AHK v1 has no A_Pid variable; ask Windows for this process ID.
+    ownPid := DllCall("GetCurrentProcessId", "UInt")
     runCmd := Chr(34) . A_AhkPath . Chr(34)
         . " " . Chr(34) . watcherPath . Chr(34)
-        . " " . Chr(34) . A_Pid . Chr(34)
+        . " " . Chr(34) . ownPid . Chr(34)
         . " " . Chr(34) . A_ScriptFullPath . Chr(34)
 
     Run, %runCmd%, %A_ScriptDir%, UseErrorLevel, watcherPid

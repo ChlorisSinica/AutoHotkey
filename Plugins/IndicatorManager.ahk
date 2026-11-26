@@ -1763,6 +1763,7 @@ SUI_InitHelpData() {
     h.Push(SUI_HelpItem("Win+Ctrl+F12", "VSCode起動", "OpenVSCode()", winWhen, "", "^#F12::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Win+Ctrl+Shift+F12", "スクリプトリロード", "Reload", winWhen, "", "^+#F12::", 1, 1, mainFile))
     h.Push(SUI_HelpSection("【Window Island】", "配置計算時に monitor 端とセル間へ余白を入れます。MoveWindowRatio / WindowGrid / CursorGrid に反映されます。", winIslandWhen, "WindowIsland_Toggle() {", 0, 4, A_ScriptDir . "\Plugins\WindowManager.ahk"))
+    h.Push(SUI_HelpSection("【ドック着脱】", "モニター構成が変わると自動で整えます。外部モニターがある構成は直前に記録した配置へ戻し、内蔵画面だけの構成でははみ出したウィンドウを縮めて収めます。ON/OFF・今すぐ整える・ログはトレイメニューから。EnableWinPlace とは独立。", "モニター構成の変化時 (トレイで ON/OFF)", "DisplayLayout_Apply(reason) {", 0, 8, A_ScriptDir . "\Plugins\DisplayLayout.ahk"))
     d["EnableWinPlace"] := h
 
     h := []

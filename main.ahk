@@ -35,6 +35,7 @@ SetBatchLines, -1
 #Include %A_ScriptDir%\Plugins\WoWsProfile.ahk
 #Include %A_ScriptDir%\Plugins\WindowManager.ahk
 #Include %A_ScriptDir%\Plugins\WindowGrid.ahk
+#Include %A_ScriptDir%\Plugins\DisplayLayout.ahk
 
 ; ==========================================================
 ; ----- Indicator用変数 -----

@@ -306,11 +306,15 @@ Debug_DumpState(outputPath := "") {
     ; --- ListVars キャプチャ ---
     out .= "--- ListVars ---`n"
     try {
+        ; AHK v1 has no A_PID variable; ask Windows for this process ID.
+        ownPid := DllCall("GetCurrentProcessId", "UInt")
         ListVars
-        WinWait, ahk_class AutoHotkey ahk_pid %A_PID%,, 2
+        WinWait, ahk_class AutoHotkey ahk_pid %ownPid%,, 2
         if !ErrorLevel {
-            ControlGetText, varsText, Edit1, ahk_class AutoHotkey ahk_pid %A_PID%
-            WinClose, ahk_class AutoHotkey ahk_pid %A_PID%
+            ControlGetText, varsText, Edit1, ahk_class AutoHotkey ahk_pid %ownPid%
+            ; ListVars shows the script's main window. WinClose would send WM_CLOSE,
+            ; which AHK treats as ExitApp, so hide it like its own close button does.
+            WinHide, ahk_class AutoHotkey ahk_pid %ownPid%
             out .= varsText . "`n"
         } else {
             out .= "(timeout)`n"

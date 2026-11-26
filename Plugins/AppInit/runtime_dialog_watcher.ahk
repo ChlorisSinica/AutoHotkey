@@ -15,7 +15,7 @@ RDW_ParentScriptPath = %2%
 if (RDW_ParentPid = "")
     ExitApp
 
-SetTimer, % Func("RDW_Poll"), 400
+SetTimer, RDW_Poll, 400
 return
 
 RDW_Poll() {
