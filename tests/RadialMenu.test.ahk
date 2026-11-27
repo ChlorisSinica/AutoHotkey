@@ -1,6 +1,7 @@
 ﻿; Run: AutoHotkeyU64.exe /ErrorStdOut /CP65001 tests\RadialMenu.test.ahk
 #NoEnv
 #NoTrayIcon
+#Include %A_ScriptDir%\..\Lib\MonitorDpi.ahk
 #Include %A_ScriptDir%\..\Plugins\Clipboard.ahk
 #Include %A_ScriptDir%\..\Plugins\RadialMenu.ahk
 #Include %A_ScriptDir%\..\Plugins\RadialMenuSettings.ahk
@@ -22,8 +23,6 @@ try {
     TestSlotLabel()
     TestNormalizeAndValidate()
     TestConfigRoundTrip()
-    TestScaleOptions()
-    TestMonitorFromPoint()
     TestRender()
     TestApplyConfigRebuildsSurface()
     TestShowOnTop()
@@ -268,11 +267,6 @@ TestConfigRoundTrip() {
     }
 }
 
-TestScaleOptions() {
-    TestSame(RadialMenuSettings_ScaleOptions("x16 y12 w40 h20 Center HwndhX c606060 r16", 1.5)
-        , "x24 y18 w60 h30 Center HwndhX c606060 r16", "only coordinates scaled")
-    TestSame(RadialMenuSettings_ScaleOptions("x16 y12", 1), "x16 y12", "scale 1 keeps values")
-}
 
 TestApplyConfigRebuildsSurface() {
     S := RadialMenu_EnsureSurface(1)
@@ -344,20 +338,6 @@ TestSettingsGui() {
     }
 }
 
-TestMonitorFromPoint() {
-    SysGet, primary, MonitorPrimary
-    SysGet, area, Monitor, %primary%
-    m := RadialMenu_MonitorFromPoint(areaLeft + 10, areaTop + 10)
-    TestEqual(m.Left . "," . m.Top . "," . m.Right . "," . m.Bottom
-        , areaLeft . "," . areaTop . "," . areaRight . "," . areaBottom, "primary monitor bounds")
-    TestEqual(m.Dpi >= 96, true, "monitor DPI")
-    SysGet, count, MonitorCount
-    Loop, %count% {
-        SysGet, area, Monitor, %A_Index%
-        m := RadialMenu_MonitorFromPoint(areaRight - 1, areaBottom - 1)
-        TestEqual(m.Left . "," . m.Top, areaLeft . "," . areaTop, "monitor " . A_Index . " found from its corner")
-    }
-}
 
 TestRender() {
     global RadialMenu_Hwnd, RadialMenu_Items

@@ -1,7 +1,7 @@
 ﻿; ==============================================================================
 ; ClipReplace.ahk
 ; クリップボードの文字列を辞書の対応関係で一括置換するGUI。ホットキーは main.ahk。
-; 依存: Clipboard.ahk (ClipboardWrite), Application.ahk (CloseToolTip)
+; 依存: Clipboard.ahk (ClipboardWrite), Application.ahk (CloseToolTip), Lib\MonitorDpi.ahk
 ; 辞書: config\ClipReplace\dict1～9.tsv (UTF-8, 1行1語「置換前<TAB>置換後」)
 ;       \t \n \r \\ はタブ・改行・円記号。行頭 # は設定/コメント行 (置換前の先頭 # は \#)。
 ; ==============================================================================
@@ -25,49 +25,56 @@ ClipReplace_Open(dictNo := 1) {
         return
     }
     ClipReplace_TargetHwnd := WinExist("A")
-    if (!ClipReplace_GuiHwnd)
-        ClipReplace_BuildGui()
+    ; 閉じると破棄するので、開くたびに作業中のウィンドウがあるモニターの拡大率で作り、その中央に置く
+    created := !ClipReplace_GuiHwnd
+    if (created) {
+        monitor := MonitorDpi_FromWindow(ClipReplace_TargetHwnd)
+        ClipReplace_BuildGui(monitor.Dpi)
+    }
     ClipReplace_SetSource(ClipReplace_ReadClipboardText())
     ClipReplace_SelectDict(dictNo)
-    Gui, ClipReplace:Show,, クリップボード置換
+    if (created)
+        MonitorDpi_PlaceCentered("ClipReplace", ClipReplace_GuiHwnd, 765, 513, monitor)
+    MonitorDpi_Show(ClipReplace_GuiHwnd)
 }
 
-ClipReplace_BuildGui() {
+ClipReplace_BuildGui(dpi := 96) {
     ClipReplace_Names := []
     Loop, %ClipReplace_DictCount%
         ClipReplace_Names[A_Index] := ClipReplace_LoadDict(ClipReplace_DictPath(A_Index)).Name
 
-    Gui, ClipReplace:New, +AlwaysOnTop +HwndhGui, クリップボード置換
+    s := dpi / 96
+    Gui, ClipReplace:New, +AlwaysOnTop +HwndhGui -DPIScale, クリップボード置換
     Gui, ClipReplace:Default
     ClipReplace_GuiHwnd := hGui
-    Gui, ClipReplace:Font, s9, Segoe UI
-    Gui, ClipReplace:Add, Text, x10 y13 w30, 辞書
-    Gui, ClipReplace:Add, DropDownList, x42 y10 w200 AltSubmit vClipReplace_DictDDL gClipReplace_OnDictChange, % ClipReplace_DictChoices()
-    Gui, ClipReplace:Add, Text, x256 y13 w30, 名前
-    Gui, ClipReplace:Add, Edit, x288 y10 w150 h22 vClipReplace_NameEdit gClipReplace_OnNameChange
-    Gui, ClipReplace:Add, CheckBox, x456 y13 w140 vClipReplace_CaseCB gClipReplace_OnOptionChange, 大文字/小文字を区別
-    Gui, ClipReplace:Add, CheckBox, x605 y13 w150 vClipReplace_WordCB gClipReplace_OnOptionChange, 英数字は単語単位
+    Gui, ClipReplace:Font, % MonitorDpi_FontOption(9, dpi), Segoe UI
+    Gui, ClipReplace:Add, Text, % MonitorDpi_ScaleOptions("x10 y13 w30", s), 辞書
+    Gui, ClipReplace:Add, DropDownList, % MonitorDpi_ScaleOptions("x42 y10 w200 AltSubmit vClipReplace_DictDDL gClipReplace_OnDictChange", s), % ClipReplace_DictChoices()
+    Gui, ClipReplace:Add, Text, % MonitorDpi_ScaleOptions("x256 y13 w30", s), 名前
+    Gui, ClipReplace:Add, Edit, % MonitorDpi_ScaleOptions("x288 y10 w150 h22 vClipReplace_NameEdit gClipReplace_OnNameChange", s)
+    Gui, ClipReplace:Add, CheckBox, % MonitorDpi_ScaleOptions("x456 y13 w140 vClipReplace_CaseCB gClipReplace_OnOptionChange", s), 大文字/小文字を区別
+    Gui, ClipReplace:Add, CheckBox, % MonitorDpi_ScaleOptions("x605 y13 w150 vClipReplace_WordCB gClipReplace_OnOptionChange", s), 英数字は単語単位
 
-    Gui, ClipReplace:Add, ListView, x10 y42 w340 h330 AltSubmit Grid -Multi NoSortHdr vClipReplace_LV gClipReplace_OnListEvent, 置換前|置換後|件数
-    LV_ModifyCol(1, 135)
-    LV_ModifyCol(2, 135)
-    LV_ModifyCol(3, "45 Integer")
-    Gui, ClipReplace:Add, Text, x10 y384 w48, 置換前
-    Gui, ClipReplace:Add, Edit, x60 y381 w290 h22 vClipReplace_FromEdit
-    Gui, ClipReplace:Add, Text, x10 y412 w48, 置換後
-    Gui, ClipReplace:Add, Edit, x60 y409 w290 h22 vClipReplace_ToEdit
-    Gui, ClipReplace:Add, Button, x60 y439 w140 h26 gClipReplace_AddEntry, 追加 / 更新
-    Gui, ClipReplace:Add, Button, x210 y439 w140 h26 gClipReplace_DeleteEntry, 削除
+    Gui, ClipReplace:Add, ListView, % MonitorDpi_ScaleOptions("x10 y42 w340 h330 AltSubmit Grid -Multi NoSortHdr vClipReplace_LV gClipReplace_OnListEvent", s), 置換前|置換後|件数
+    LV_ModifyCol(1, Round(135 * s))
+    LV_ModifyCol(2, Round(135 * s))
+    LV_ModifyCol(3, Round(45 * s) . " Integer")
+    Gui, ClipReplace:Add, Text, % MonitorDpi_ScaleOptions("x10 y384 w48", s), 置換前
+    Gui, ClipReplace:Add, Edit, % MonitorDpi_ScaleOptions("x60 y381 w290 h22 vClipReplace_FromEdit", s)
+    Gui, ClipReplace:Add, Text, % MonitorDpi_ScaleOptions("x10 y412 w48", s), 置換後
+    Gui, ClipReplace:Add, Edit, % MonitorDpi_ScaleOptions("x60 y409 w290 h22 vClipReplace_ToEdit", s)
+    Gui, ClipReplace:Add, Button, % MonitorDpi_ScaleOptions("x60 y439 w140 h26 gClipReplace_AddEntry", s), 追加 / 更新
+    Gui, ClipReplace:Add, Button, % MonitorDpi_ScaleOptions("x210 y439 w140 h26 gClipReplace_DeleteEntry", s), 削除
 
-    Gui, ClipReplace:Add, Text, x365 y42 w390, クリップボード
-    Gui, ClipReplace:Add, Edit, x365 y60 w390 h180 Multi vClipReplace_SourceEdit gClipReplace_OnSourceChange
-    Gui, ClipReplace:Add, Text, x365 y250 w390, 置換結果
-    Gui, ClipReplace:Add, Edit, x365 y268 w390 h197 Multi vClipReplace_ResultEdit
+    Gui, ClipReplace:Add, Text, % MonitorDpi_ScaleOptions("x365 y42 w390", s), クリップボード
+    Gui, ClipReplace:Add, Edit, % MonitorDpi_ScaleOptions("x365 y60 w390 h180 Multi vClipReplace_SourceEdit gClipReplace_OnSourceChange", s)
+    Gui, ClipReplace:Add, Text, % MonitorDpi_ScaleOptions("x365 y250 w390", s), 置換結果
+    Gui, ClipReplace:Add, Edit, % MonitorDpi_ScaleOptions("x365 y268 w390 h197 Multi vClipReplace_ResultEdit", s)
 
-    Gui, ClipReplace:Add, Text, x10 y481 w425 vClipReplace_Status
-    Gui, ClipReplace:Add, Button, x445 y475 w100 h28 gClipReplace_Paste, 貼り付け(&P)
-    Gui, ClipReplace:Add, Button, x550 y475 w100 h28 gClipReplace_Copy, コピー(&C)
-    Gui, ClipReplace:Add, Button, x655 y475 w100 h28 gClipReplace_Close, 閉じる
+    Gui, ClipReplace:Add, Text, % MonitorDpi_ScaleOptions("x10 y481 w425 vClipReplace_Status", s)
+    Gui, ClipReplace:Add, Button, % MonitorDpi_ScaleOptions("x445 y475 w100 h28 gClipReplace_Paste", s), 貼り付け(&P)
+    Gui, ClipReplace:Add, Button, % MonitorDpi_ScaleOptions("x550 y475 w100 h28 gClipReplace_Copy", s), コピー(&C)
+    Gui, ClipReplace:Add, Button, % MonitorDpi_ScaleOptions("x655 y475 w100 h28 gClipReplace_Close", s), 閉じる
     ; Enter は置換前/置換後の入力中なら登録、それ以外はコピーとして扱う。
     Gui, ClipReplace:Add, Button, x0 y0 w0 h0 Hidden Default gClipReplace_DefaultAction
 }

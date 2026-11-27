@@ -1,8 +1,12 @@
 ﻿; Run: AutoHotkeyU64.exe /ErrorStdOut /CP65001 tests\ClipReplace.test.ahk
 #NoEnv
 #NoTrayIcon
+#Include %A_ScriptDir%\..\Lib\MonitorDpi.ahk
 #Include %A_ScriptDir%\..\Plugins\Clipboard.ahk
 #Include %A_ScriptDir%\..\Plugins\ClipReplace.ahk
+
+; main.ahk (App_Init) と同じく Per-Monitor v2 で動かす
+DllCall("SetThreadDpiAwarenessContext", "Ptr", -4, "Ptr")
 
 global TestChecks := 0
 testDir := A_Temp . "\ClipReplace-test-" . DllCall("GetCurrentProcessId") . "-" . A_TickCount
@@ -13,12 +17,14 @@ try {
     TestApply()
     TestSaveLoad(testDir)
     TestGui(testDir)
+    TestPlacement()
     FileAppend, % "PASS: " . TestChecks . " clip replace checks`n", *
 } catch e {
     code := 1
     FileAppend, % "FAIL: " . e.Message . "`n", *
 } finally {
     ClipReplace_Close()
+    Gui, TestTarget:Destroy
     ToolTip
     FileRemoveDir, %testDir%, 1
     if !ClipboardWrite(saved) {
@@ -124,6 +130,41 @@ TestDict(pairs) {
     for _, pair in pairs
         dict.Entries.Push({From: pair[1], To: pair[2]})
     return dict
+}
+
+; 作業中のウィンドウがあるモニターの中央に、そのモニターの拡大率の大きさで開く
+; (テスト用ウィンドウが各モニターで一瞬前面に出ます)
+TestPlacement() {
+    Gui, TestTarget:New, +AlwaysOnTop +HwndtargetHwnd, ClipReplace target
+    Gui, TestTarget:Add, Edit, w300
+    Gui, TestTarget:Show, w320 h60
+    SysGet, count, MonitorCount
+    Loop, %count% {
+        SysGet, area, Monitor, %A_Index%
+        WinMove, ahk_id %targetHwnd%,, % (areaLeft + areaRight) // 2 - 150, % (areaTop + areaBottom) // 2 - 50
+        WinActivate, ahk_id %targetHwnd%
+        WinWaitActive, ahk_id %targetHwnd%,, 2
+        monitor := MonitorDpi_FromWindow(targetHwnd)
+        ClipReplace_Open(1)
+        TestEqual(ClipReplace_TargetHwnd, targetHwnd, "target on monitor " . A_Index)
+        TestPlacedOn(ClipReplace_GuiHwnd, monitor, 765, 513, "clip replace on monitor " . A_Index)
+        ClipReplace_Close()
+    }
+}
+
+TestPlacedOn(hwnd, monitor, width, height, label) {
+    VarSetCapacity(rc, 16, 0), VarSetCapacity(cr, 16, 0)
+    DllCall("GetWindowRect", "Ptr", hwnd, "Ptr", &rc)
+    DllCall("GetClientRect", "Ptr", hwnd, "Ptr", &cr)
+    scale := monitor.Dpi / 96
+    TestEqual(NumGet(cr, 8, "Int") . "x" . NumGet(cr, 12, "Int")
+        , Round(width * scale) . "x" . Round(height * scale), label . " client size")
+    TestEqual(DllCall("GetDpiForWindow", "Ptr", hwnd, "UInt") . "", monitor.Dpi . "", label . " window dpi")
+    centerX := (NumGet(rc, 0, "Int") + NumGet(rc, 8, "Int")) / 2
+    centerY := (NumGet(rc, 4, "Int") + NumGet(rc, 12, "Int")) / 2
+    centered := Abs(centerX - (monitor.WorkLeft + monitor.WorkRight) / 2) <= 1
+        && Abs(centerY - (monitor.WorkTop + monitor.WorkBottom) / 2) <= 1
+    TestEqual(centered ? "yes" : "no", "yes", label . " centered in work area")
 }
 
 TestEqual(actual, expected, label) {

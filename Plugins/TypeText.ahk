@@ -2,7 +2,7 @@
 ; TypeText.ahk
 ; 登録した文字列を貼り付けではなくキー入力で打ち込むGUI (貼り付け禁止のパスワード欄向け)。
 ; ホットキーは main.ahk。
-; 依存: Hotstring.ahk (IME_*), Application.ahk (CloseToolTip)
+; 依存: Hotstring.ahk (IME_*), Application.ahk (CloseToolTip), Lib\MonitorDpi.ahk
 ; 保存: config\TypeText.tsv (UTF-8, 1行1件「名前<TAB>内容」)。
 ;       内容は DPAPI で現在の Windows ユーザーに紐づけて暗号化し Base64 で保存する。
 ; ==============================================================================
@@ -21,32 +21,39 @@ TypeText_Open() {
     if (TypeText_GuiHwnd && WinActive("ahk_id " . TypeText_GuiHwnd))
         return
     TypeText_TargetHwnd := WinExist("A")
-    if (!TypeText_GuiHwnd)
-        TypeText_BuildGui()
+    ; 閉じると破棄するので、開くたびに入力先のウィンドウがあるモニターの拡大率で作り、その中央に置く
+    created := !TypeText_GuiHwnd
+    if (created) {
+        monitor := MonitorDpi_FromWindow(TypeText_TargetHwnd)
+        TypeText_BuildGui(monitor.Dpi)
+    }
     TypeText_Load()
     TypeText_UpdateList(TypeText_LastIndex)
-    Gui, TypeText:Show,, 手打ち入力
+    if (created)
+        MonitorDpi_PlaceCentered("TypeText", TypeText_GuiHwnd, 380, 400, monitor)
+    MonitorDpi_Show(TypeText_GuiHwnd)
     GuiControl, TypeText:Focus, TypeText_LV
 }
 
-TypeText_BuildGui() {
-    Gui, TypeText:New, +AlwaysOnTop +HwndhGui, 手打ち入力
+TypeText_BuildGui(dpi := 96) {
+    s := dpi / 96
+    Gui, TypeText:New, +AlwaysOnTop +HwndhGui -DPIScale, 手打ち入力
     Gui, TypeText:Default
     TypeText_GuiHwnd := hGui
-    Gui, TypeText:Font, s9, Segoe UI
-    Gui, TypeText:Add, ListView, x10 y10 w360 h220 AltSubmit Grid -Multi NoSortHdr vTypeText_LV gTypeText_OnListEvent, 名前|内容
-    LV_ModifyCol(1, 230)
-    LV_ModifyCol(2, 105)
-    Gui, TypeText:Add, Text, x10 y243 w40, 名前
-    Gui, TypeText:Add, Edit, x52 y240 w318 h22 vTypeText_NameEdit
-    Gui, TypeText:Add, Text, x10 y271 w40, 内容
-    Gui, TypeText:Add, Edit, x52 y268 w258 h22 Password vTypeText_ValueEdit
-    Gui, TypeText:Add, CheckBox, x318 y271 w52 vTypeText_RevealCB gTypeText_OnRevealChange, 表示
-    Gui, TypeText:Add, Button, x52 y298 w154 h26 gTypeText_AddEntry, 追加 / 更新
-    Gui, TypeText:Add, Button, x216 y298 w154 h26 gTypeText_DeleteEntry, 削除
-    Gui, TypeText:Add, Text, x10 y340 w360 vTypeText_Status
-    Gui, TypeText:Add, Button, x164 y362 w100 h28 gTypeText_TypeSelected, 入力(&T)
-    Gui, TypeText:Add, Button, x270 y362 w100 h28 gTypeText_Close, 閉じる
+    Gui, TypeText:Font, % MonitorDpi_FontOption(9, dpi), Segoe UI
+    Gui, TypeText:Add, ListView, % MonitorDpi_ScaleOptions("x10 y10 w360 h220 AltSubmit Grid -Multi NoSortHdr vTypeText_LV gTypeText_OnListEvent", s), 名前|内容
+    LV_ModifyCol(1, Round(230 * s))
+    LV_ModifyCol(2, Round(105 * s))
+    Gui, TypeText:Add, Text, % MonitorDpi_ScaleOptions("x10 y243 w40", s), 名前
+    Gui, TypeText:Add, Edit, % MonitorDpi_ScaleOptions("x52 y240 w318 h22 vTypeText_NameEdit", s)
+    Gui, TypeText:Add, Text, % MonitorDpi_ScaleOptions("x10 y271 w40", s), 内容
+    Gui, TypeText:Add, Edit, % MonitorDpi_ScaleOptions("x52 y268 w258 h22 Password vTypeText_ValueEdit", s)
+    Gui, TypeText:Add, CheckBox, % MonitorDpi_ScaleOptions("x318 y271 w52 vTypeText_RevealCB gTypeText_OnRevealChange", s), 表示
+    Gui, TypeText:Add, Button, % MonitorDpi_ScaleOptions("x52 y298 w154 h26 gTypeText_AddEntry", s), 追加 / 更新
+    Gui, TypeText:Add, Button, % MonitorDpi_ScaleOptions("x216 y298 w154 h26 gTypeText_DeleteEntry", s), 削除
+    Gui, TypeText:Add, Text, % MonitorDpi_ScaleOptions("x10 y340 w360 vTypeText_Status", s)
+    Gui, TypeText:Add, Button, % MonitorDpi_ScaleOptions("x164 y362 w100 h28 gTypeText_TypeSelected", s), 入力(&T)
+    Gui, TypeText:Add, Button, % MonitorDpi_ScaleOptions("x270 y362 w100 h28 gTypeText_Close", s), 閉じる
     ; Enter は名前/内容の入力中なら登録、それ以外は選択中の項目を入力する。
     Gui, TypeText:Add, Button, x0 y0 w0 h0 Hidden Default gTypeText_DefaultAction
 }

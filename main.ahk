@@ -12,6 +12,7 @@ SetBatchLines, -1
 #Include %A_ScriptDir%\Lib\DebugUtil.ahk
 #Include %A_ScriptDir%\Lib\FeatureState.ahk
 #Include %A_ScriptDir%\Lib\HotkeyRegistry.ahk
+#Include %A_ScriptDir%\Lib\MonitorDpi.ahk
 #Include %A_ScriptDir%\Plugins\OCRCapture.ahk
 
 ; ==========================================================

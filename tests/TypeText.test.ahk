@@ -2,8 +2,12 @@
 ; 入力テストのため、テスト用ウィンドウが一瞬前面に出ます。
 #NoEnv
 #NoTrayIcon
+#Include %A_ScriptDir%\..\Lib\MonitorDpi.ahk
 #Include %A_ScriptDir%\..\Plugins\Hotstring.ahk
 #Include %A_ScriptDir%\..\Plugins\TypeText.ahk
+
+; main.ahk (App_Init) と同じく Per-Monitor v2 で動かす
+DllCall("SetThreadDpiAwarenessContext", "Ptr", -4, "Ptr")
 
 global TestChecks := 0
 global TestTargetEdit
@@ -13,6 +17,7 @@ try {
     TestProtect()
     TestSaveLoad(testDir)
     TestGuiAndTyping(testDir)
+    TestPlacement()
     FileAppend, % "PASS: " . TestChecks . " type text checks`n", *
 } catch e {
     code := 1
@@ -101,6 +106,38 @@ TestGuiAndTyping(dir) {
     GuiControlGet, typed, TestTarget:, TestTargetEdit
     TestEqual(typed, expected, "typed text")
     TestEqual(TestToolTipText(), "Typing complete", "completion tooltip after typing")
+}
+
+; 作業中のウィンドウがあるモニターの中央に、そのモニターの拡大率の大きさで開く
+TestPlacement() {
+    targetHwnd := WinExist("TypeText target ahk_class AutoHotkeyGUI")
+    SysGet, count, MonitorCount
+    Loop, %count% {
+        SysGet, area, Monitor, %A_Index%
+        WinMove, ahk_id %targetHwnd%,, % (areaLeft + areaRight) // 2 - 150, % (areaTop + areaBottom) // 2 - 50
+        WinActivate, ahk_id %targetHwnd%
+        WinWaitActive, ahk_id %targetHwnd%,, 2
+        monitor := MonitorDpi_FromWindow(targetHwnd)
+        TypeText_Open()
+        TestEqual(TypeText_TargetHwnd, targetHwnd, "target on monitor " . A_Index)
+        TestPlacedOn(TypeText_GuiHwnd, monitor, 380, 400, "type text on monitor " . A_Index)
+        TypeText_Close()
+    }
+}
+
+TestPlacedOn(hwnd, monitor, width, height, label) {
+    VarSetCapacity(rc, 16, 0), VarSetCapacity(cr, 16, 0)
+    DllCall("GetWindowRect", "Ptr", hwnd, "Ptr", &rc)
+    DllCall("GetClientRect", "Ptr", hwnd, "Ptr", &cr)
+    scale := monitor.Dpi / 96
+    TestEqual(NumGet(cr, 8, "Int") . "x" . NumGet(cr, 12, "Int")
+        , Round(width * scale) . "x" . Round(height * scale), label . " client size")
+    TestEqual(DllCall("GetDpiForWindow", "Ptr", hwnd, "UInt") . "", monitor.Dpi . "", label . " window dpi")
+    centerX := (NumGet(rc, 0, "Int") + NumGet(rc, 8, "Int")) / 2
+    centerY := (NumGet(rc, 4, "Int") + NumGet(rc, 12, "Int")) / 2
+    centered := Abs(centerX - (monitor.WorkLeft + monitor.WorkRight) / 2) <= 1
+        && Abs(centerY - (monitor.WorkTop + monitor.WorkBottom) / 2) <= 1
+    TestEqual(centered ? "yes" : "no", "yes", label . " centered in work area")
 }
 
 TestToolTipText() {

@@ -6,7 +6,8 @@
 ; ホットキーは main.ahk。押下状態は Moonlight 等の注入入力でも追えるよう
 ; 押した / 離したホットキーで通し番号を記録して判断する。
 ; 項目と見た目は ↘ の「設定」(RadialMenuSettings.ahk) で変更し、config\RadialMenu.ini に保存する。
-; 依存: Clipboard.ahk (ClipboardWrite, Clipboard_CopyKeys), RadialMenuSettings.ahk (RadialMenu_OpenSettings)
+; 依存: Clipboard.ahk (ClipboardWrite, Clipboard_CopyKeys), RadialMenuSettings.ahk (RadialMenu_OpenSettings),
+;       Lib\MonitorDpi.ahk (MonitorDpi_FromPoint)
 ; ==========================================================
 
 ; マウス下がこのグループのウィンドウなら開かず、中ボタンをそのまま渡す
@@ -552,7 +553,7 @@ RadialMenu_Track(press) {
                 continue
             }
             ; 長押しになった。表示の準備をし、画面端ならメニューが収まるよう中心とカーソルを内側へ寄せる
-            monitor := RadialMenu_MonitorFromPoint(press.X, press.Y)
+            monitor := MonitorDpi_FromPoint(press.X, press.Y)
             S := RadialMenu_EnsureSurface(monitor.Dpi / 96)
             colors := RadialMenu_ReadColors()
             center := RadialMenu_ClampCenter(press.X, press.Y, S.ROut + 8 * S.Scale, monitor)
@@ -671,29 +672,6 @@ RadialMenu_ReadColors() {
         accent := RadialMenu_AccentFromPalette(ErrorLevel ? "" : palette, light)
     }
     return {Light: light, Palette: RadialMenu_Palette(light), Accent: accent & 0xFFFFFF}
-}
-
-; 点を含むモニターの範囲と DPI。main.ahk はスレッドを Per-Monitor v2 にしているため物理座標で扱う
-RadialMenu_MonitorFromPoint(x, y) {
-    hmon := (A_PtrSize = 8)
-        ? DllCall("MonitorFromPoint", "Int64", (x & 0xFFFFFFFF) | (y << 32), "UInt", 2, "Ptr")
-        : DllCall("MonitorFromPoint", "Int", x, "Int", y, "UInt", 2, "Ptr")
-    VarSetCapacity(info, 40, 0)
-    NumPut(40, info, 0, "UInt")
-    if (hmon && DllCall("GetMonitorInfoW", "Ptr", hmon, "Ptr", &info)) {
-        monitor := {Left: NumGet(info, 4, "Int"), Top: NumGet(info, 8, "Int")
-            , Right: NumGet(info, 12, "Int"), Bottom: NumGet(info, 16, "Int")
-            , WorkLeft: NumGet(info, 20, "Int"), WorkTop: NumGet(info, 24, "Int")
-            , WorkRight: NumGet(info, 28, "Int"), WorkBottom: NumGet(info, 32, "Int")}
-    } else {
-        monitor := {Left: 0, Top: 0, Right: A_ScreenWidth, Bottom: A_ScreenHeight
-            , WorkLeft: 0, WorkTop: 0, WorkRight: A_ScreenWidth, WorkBottom: A_ScreenHeight}
-    }
-    dpiX := 0, dpiY := 0
-    if (hmon)
-        DllCall("shcore\GetDpiForMonitor", "Ptr", hmon, "Int", 0, "UInt*", dpiX, "UInt*", dpiY)
-    monitor.Dpi := (dpiX > 0) ? dpiX : A_ScreenDPI
-    return monitor
 }
 
 ; ==========================================================

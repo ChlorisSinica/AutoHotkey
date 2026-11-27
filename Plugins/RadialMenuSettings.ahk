@@ -4,7 +4,7 @@
 ; 保存すると config\RadialMenu.ini に書いてすぐ反映する。
 ; 拡大率の違うモニターでも同じ大きさで出るよう、座標と文字の大きさを表示先モニターの DPI で決める
 ; (AHK v1 の Gui は主モニターの拡大率で大きさを決めてしまうため)。
-; 依存: RadialMenu.ahk
+; 依存: RadialMenu.ahk, Lib\MonitorDpi.ahk
 ; ==========================================================
 
 global RadialMenuSettings_Hwnd     := 0
@@ -32,15 +32,14 @@ RadialMenu_OpenSettings(target := 0) {
     }
     CoordMode, Mouse, Screen
     MouseGetPos, mx, my
-    monitor := RadialMenu_MonitorFromPoint(mx, my)
+    monitor := MonitorDpi_FromPoint(mx, my)
     if (!RadialMenuSettings_Hwnd || monitor.Dpi != RadialMenuSettings_Dpi)
         RadialMenuSettings_Create(monitor.Dpi)
     RadialMenuSettings_Fill(RadialMenu_CurrentConfig(), true)
     RadialMenuSettings_SetStatus("")
-    RadialMenuSettings_PlaceOnMonitor(monitor)
-    ; Gui Show は主モニターの DPI で外枠の大きさを計算し直すため ShowWindow で出す
-    DllCall("ShowWindow", "Ptr", RadialMenuSettings_Hwnd, "Int", 1) ; SW_SHOWNORMAL
-    WinActivate, % "ahk_id " . RadialMenuSettings_Hwnd
+    size := RadialMenuSettings_ClientSize()
+    MonitorDpi_PlaceCentered("RadialMenuSettings", RadialMenuSettings_Hwnd, size.W, size.H, monitor)
+    MonitorDpi_Show(RadialMenuSettings_Hwnd)
     try GuiControl, RadialMenuSettings:Focus, % RadialMenuSettings_Ctl.Action[1]
 }
 
@@ -54,8 +53,7 @@ RadialMenuSettings_Create(dpi) {
     RadialMenuSettings_Scale := dpi / 96
     Gui, RadialMenuSettings:New, +HwndguiHwnd +LabelRadialMenuSettings_Gui -DPIScale, ラジアルメニューの設定
     RadialMenuSettings_Hwnd := guiHwnd
-    ; フォントの pt は A_ScreenDPI で px に換算されるので、その分を打ち消す
-    Gui, RadialMenuSettings:Font, % "s" . Round(9 * dpi / A_ScreenDPI), Segoe UI
+    Gui, RadialMenuSettings:Font, % MonitorDpi_FontOption(9, dpi), Segoe UI
     Gui, RadialMenuSettings:Color, F3F3F3
 
     ctl := {Action: [], Name: [], Value: [], Browse: [], Row: {}}
@@ -114,44 +112,9 @@ RadialMenuSettings_Create(dpi) {
     RadialMenuSettings_Ctl := ctl
 }
 
-; "x12 y14 w32 ..." の座標と大きさだけを倍率で拡大する
-RadialMenuSettings_ScaleOptions(options, scale) {
-    result := ""
-    Loop, Parse, options, %A_Space%
-    {
-        if RegExMatch(A_LoopField, "^([xywh])(\d+)$", m)
-            result .= m1 . Round(m2 * scale) . " "
-        else
-            result .= A_LoopField . " "
-    }
-    return RTrim(result)
-}
-
 RadialMenuSettings_Pos(options) {
     global RadialMenuSettings_Scale
-    return RadialMenuSettings_ScaleOptions(options, RadialMenuSettings_Scale)
-}
-
-; 作業領域の中央に置く。外枠は表示先モニターの DPI で求める (AHK 任せだと主モニターの DPI でずれる)
-RadialMenuSettings_PlaceOnMonitor(monitor) {
-    global RadialMenuSettings_Hwnd, RadialMenuSettings_Dpi, RadialMenuSettings_Scale
-
-    size := RadialMenuSettings_ClientSize()
-    clientW := Round(size.W * RadialMenuSettings_Scale)
-    clientH := Round(size.H * RadialMenuSettings_Scale)
-    Gui, RadialMenuSettings:Show, Hide w%clientW% h%clientH%
-    VarSetCapacity(rect, 16, 0)
-    NumPut(clientW, rect, 8, "Int")
-    NumPut(clientH, rect, 12, "Int")
-    style := DllCall("GetWindowLong", "Ptr", RadialMenuSettings_Hwnd, "Int", -16, "UInt")
-    exStyle := DllCall("GetWindowLong", "Ptr", RadialMenuSettings_Hwnd, "Int", -20, "UInt")
-    DllCall("AdjustWindowRectExForDpi", "Ptr", &rect, "UInt", style, "Int", false, "UInt", exStyle, "UInt", RadialMenuSettings_Dpi)
-    outerW := NumGet(rect, 8, "Int") - NumGet(rect, 0, "Int")
-    outerH := NumGet(rect, 12, "Int") - NumGet(rect, 4, "Int")
-    x := Round(monitor.WorkLeft + Max(0, (monitor.WorkRight - monitor.WorkLeft - outerW) / 2))
-    y := Round(monitor.WorkTop + Max(0, (monitor.WorkBottom - monitor.WorkTop - outerH) / 2))
-    DllCall("SetWindowPos", "Ptr", RadialMenuSettings_Hwnd, "Ptr", 0, "Int", x, "Int", y
-        , "Int", outerW, "Int", outerH, "UInt", 0x14) ; SWP_NOZORDER | SWP_NOACTIVATE
+    return MonitorDpi_ScaleOptions(options, RadialMenuSettings_Scale)
 }
 
 ; 設定を入力欄へ入れる。asSaved なら、閉じるときの「変更あり」判定の基準にする
