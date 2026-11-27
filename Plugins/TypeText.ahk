@@ -209,8 +209,12 @@ TypeText_TypeSelected() {
         TypeText_ShowTip("入力先のウィンドウを前面にできません")
         return false
     }
+    ; 打ち終わる前に Enter を押すと途中で送信されるため、入力中と完了を知らせる (中身や文字数は出さない)
+    SetTimer, CloseToolTip, Off
+    ToolTip, Typing...
     TypeText_Send(text)
     text := ""
+    TypeText_ShowTip("Typing complete")
     return true
 }
 

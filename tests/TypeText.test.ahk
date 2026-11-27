@@ -100,6 +100,13 @@ TestGuiAndTyping(dir) {
     TestEqual(TypeText_GuiHwnd, 0, "gui closed before typing")
     GuiControlGet, typed, TestTarget:, TestTargetEdit
     TestEqual(typed, expected, "typed text")
+    TestEqual(TestToolTipText(), "Typing complete", "completion tooltip after typing")
+}
+
+TestToolTipText() {
+    DetectHiddenWindows, Off
+    WinGetTitle, text, % "ahk_class tooltips_class32 ahk_pid " . DllCall("GetCurrentProcessId")
+    return text
 }
 
 TestSymbols() {

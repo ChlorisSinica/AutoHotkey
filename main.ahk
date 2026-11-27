@@ -77,7 +77,7 @@ vk1C & F5::OCR_CaptureAndRead()
 vk1C & F6::OCR_ReadClipboard()
 *^+!Esc::Emergency_ReleaseAllInputs()
 $^+c::CopyPlainText()
-^+!F1::TypeText_Open()  ; 登録文字列をキー入力 (貼り付け禁止欄向け)
+^+!p::TypeText_Open()  ; 登録文字列をキー入力 (貼り付け禁止欄向け)
 #If WinActive("機能設定")
     Escape::Settings_Close()
 #If
