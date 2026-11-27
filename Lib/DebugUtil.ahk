@@ -193,7 +193,7 @@ Debug_DumpState(outputPath := "") {
     global _Debug_Channels, EnableNavLayer, EnableWinPlace, EnableWinIsland, EnableVDesk
     global EnableMouseEmu, EnableMouseBtn, EnableGestures
     global EnableAlt, EnableOthers, EnableBrowser, EnablePPT, EnableExcel
-    global EnableClipDict, EnableMouseCursorMode
+    global EnableClipDict, EnableRadialMenu, EnableMouseCursorMode
 
     if (outputPath = "")
         outputPath := A_ScriptDir . "\.claude\debug_dump.txt"
@@ -258,7 +258,8 @@ Debug_DumpState(outputPath := "") {
         . " Browser=" . EnableBrowser
         . " PPT=" . EnablePPT
         . " Excel=" . EnableExcel
-        . " ClipDict=" . EnableClipDict . "`n`n"
+        . " ClipDict=" . EnableClipDict
+        . " RadialMenu=" . EnableRadialMenu . "`n`n"
 
     ; --- UIA フォーカス要素 ---
     out .= "--- UIA Focused Element ---`n"

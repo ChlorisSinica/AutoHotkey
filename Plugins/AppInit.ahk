@@ -24,6 +24,8 @@ App_Init() {
 
     ; 設定値を読み込んでから feature 依存の初期化へ進む。
     SUI_LoadConfig()
+    ; ラジアルメニューの項目と見た目 (設定ウィンドウで保存した内容)
+    RadialMenu_LoadConfig(A_ScriptDir . "\config\RadialMenu.ini")
     OnExit("App_StopRuntimeDialogWatcher")
 
     ; デバッグ出力先と各 feature の補助状態を初期化する。

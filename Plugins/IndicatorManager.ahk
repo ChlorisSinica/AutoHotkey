@@ -118,7 +118,7 @@ SUI_DebugFlagsText() {
     global EnableNavLayer, EnableWinPlace, EnableWinIsland, EnableVDesk
     global EnableMouseEmu, EnableMouseBtn, EnableGestures
     global EnableAlt, EnableOthers, EnableBrowser, EnablePPT, EnableExcel
-    global EnableClipDict
+    global EnableClipDict, EnableRadialMenu
 
     return "EnableNavLayer="  . EnableNavLayer
         . " EnableWinPlace="  . EnableWinPlace
@@ -133,6 +133,7 @@ SUI_DebugFlagsText() {
         . " EnablePPT="       . EnablePPT
         . " EnableExcel="     . EnableExcel
         . " EnableClipDict="  . EnableClipDict
+        . " EnableRadialMenu=" . EnableRadialMenu
 }
 
 SUI_DebugDescribeItem(itemID) {
@@ -414,7 +415,7 @@ SUI_LoadConfig() {
     global SUI_ConfigPath
     global EnableNavLayer, EnableWinPlace, EnableWinIsland, EnableVDesk
     global EnableMouseEmu, EnableMouseBtn, EnableGestures
-    global EnableAlt, EnableOthers, EnableBrowser, EnablePPT, EnableExcel, EnableClipDict
+    global EnableAlt, EnableOthers, EnableBrowser, EnablePPT, EnableExcel, EnableClipDict, EnableRadialMenu
     global TextEditorProvider, TextEditorCustomPath, TextEditorArgsTemplate
     global SaveDir, OutputFileName, Browser_URLExportPath
     global Browser_PDFZoomTryShortcutFirst
@@ -442,6 +443,7 @@ SUI_LoadConfig() {
     IniRead, pptRaw,            %SUI_ConfigPath%, Indicators, EnablePPT,           %EnablePPT%
     IniRead, excelRaw,          %SUI_ConfigPath%, Indicators, EnableExcel,         %EnableExcel%
     IniRead, clipDictRaw,       %SUI_ConfigPath%, Indicators, EnableClipDict,      %EnableClipDict%
+    IniRead, radialMenuRaw,     %SUI_ConfigPath%, Indicators, EnableRadialMenu,    %EnableRadialMenu%
 
     EnableNavLayer    := SUI_NormalizeBool(navLayerRaw, EnableNavLayer)
     EnableWinPlace    := SUI_NormalizeBool(winPlaceRaw, EnableWinPlace)
@@ -456,6 +458,7 @@ SUI_LoadConfig() {
     EnablePPT         := SUI_NormalizeBool(pptRaw, EnablePPT)
     EnableExcel       := SUI_NormalizeBool(excelRaw, EnableExcel)
     EnableClipDict    := SUI_NormalizeBool(clipDictRaw, EnableClipDict)
+    EnableRadialMenu  := SUI_NormalizeBool(radialMenuRaw, EnableRadialMenu)
 
     IniRead, editorProviderRaw,    %SUI_ConfigPath%, TextEditor, Provider, %TextEditorProvider%
     IniRead, editorCustomPathRaw,  %SUI_ConfigPath%, TextEditor, CustomPath, __EMPTY__
@@ -547,7 +550,7 @@ SUI_SaveConfig() {
     global SUI_ConfigPath
     global EnableNavLayer, EnableWinPlace, EnableWinIsland, EnableVDesk
     global EnableMouseEmu, EnableMouseBtn, EnableGestures
-    global EnableAlt, EnableOthers, EnableBrowser, EnablePPT, EnableExcel, EnableClipDict
+    global EnableAlt, EnableOthers, EnableBrowser, EnablePPT, EnableExcel, EnableClipDict, EnableRadialMenu
     global TextEditorProvider, TextEditorCustomPath, TextEditorArgsTemplate
     global SaveDir, OutputFileName, Browser_URLExportPath
     global Browser_PDFZoomTryShortcutFirst
@@ -576,6 +579,7 @@ SUI_SaveConfig() {
     IniWrite, % EnablePPT           ? 1 : 0, %SUI_ConfigPath%, Indicators, EnablePPT
     IniWrite, % EnableExcel         ? 1 : 0, %SUI_ConfigPath%, Indicators, EnableExcel
     IniWrite, % EnableClipDict      ? 1 : 0, %SUI_ConfigPath%, Indicators, EnableClipDict
+    IniWrite, % EnableRadialMenu    ? 1 : 0, %SUI_ConfigPath%, Indicators, EnableRadialMenu
     SettingsUI.EditorType := (TextEditorProvider = "Notepads") ? 1 : 2
     IniWrite, % SettingsUI.EditorType, %SUI_ConfigPath%, SettingsUI, EditorType
 
@@ -1759,7 +1763,7 @@ SUI_InitHelpData() {
     h.Push(SUI_HelpItem("Win+Ctrl+Shift+N", "テキストエディタ切替", "TextEditor_ToggleProvider()", winWhen, "vk1C + N / Ctrl + N で開くエディタを切替", "^+#n::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Win+Ctrl+J/K/I/L", "Grid移動 (←↓↑→)", "Grid_Move(dx, dy)", winWhen, "", "^#j::", 1, 3, mainFile))
     h.Push(SUI_HelpItem("Win+Ctrl+Shift+J/K/I/L", "Gridリサイズ", "Grid_Resize(...)", winWhen, "", "^+#j::", 1, 3, mainFile))
-    h.Push(SUI_HelpItem("Win+Ctrl+F11", "Downloadsフォルダ", "OpenMoveExplorer(profilePath . ""\Downloads"", ...)", winWhen, "", "^#F11::", 1, 1, mainFile))
+    h.Push(SUI_HelpItem("Win+Ctrl+F11", "Downloadsフォルダ", "OpenDownloadsExplorer()", winWhen, "", "^#F11::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Win+Ctrl+F12", "VSCode起動", "OpenVSCode()", winWhen, "", "^#F12::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Win+Ctrl+Shift+F12", "スクリプトリロード", "Reload", winWhen, "", "^+#F12::", 1, 1, mainFile))
     h.Push(SUI_HelpSection("【Window Island】", "配置計算時に monitor 端とセル間へ余白を入れます。MoveWindowRatio / WindowGrid / CursorGrid に反映されます。", winIslandWhen, "WindowIsland_Toggle() {", 0, 4, A_ScriptDir . "\Plugins\WindowManager.ahk"))
@@ -1902,6 +1906,14 @@ SUI_InitHelpData() {
     h.Push(SUI_HelpItem("Ctrl+Enter", "置換して元のウィンドウに貼り付け", "ClipReplace_Paste()", clipDictGuiWhen, "", "^Enter::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Delete", "選択行を削除", "ClipReplace_DeleteEntry()", clipDictGuiWhen . " かつ一覧にフォーカス", "", "ClipReplace_OnListEvent(", 0, 13, clipDictFile))
     d["EnableClipDict"] := h
+
+    radialWhen := "EnableRadialMenu = ON (マウス下が Moonlight のときを除く)"
+    radialFile := A_ScriptDir . "\Plugins\RadialMenu.ahk"
+    h := []
+    h.Push(SUI_HelpItem("中ボタン長押し", "ラジアルメニュー (方向へ動かして離すと実行)", "RadialMenu_OnButtonDown()", radialWhen, "中央で離すとキャンセル。長押しの時間 (既定 250ms) より前に離せば通常の中クリック。Ctrl/Shift+中クリックと F15+中ボタンはそのまま。項目と見た目は ↘ の「設定」で変更", "$MButton::", 1, 1, mainFile))
+    for index, item in RadialMenu_Items
+        h.Push(SUI_HelpItem(RadialMenu_DirectionLabel(index, RadialMenu_Items.Length()), (item.Label != "") ? item.Label : "(なし)", "RadialMenu_CreateAction()", radialWhen, "割り当ては config\RadialMenu.ini", "RadialMenu_DefaultSlots() {", 0, 4, radialFile))
+    d["EnableRadialMenu"] := h
 
     _SUI_HelpData := d
 }

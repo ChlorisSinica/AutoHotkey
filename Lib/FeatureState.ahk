@@ -20,6 +20,7 @@ FeatureState_CreateSpecs() {
     specs.Push({Var: "EnablePPT",          Name: "PowerPoint"})
     specs.Push({Var: "EnableExcel",        Name: "Excel"})
     specs.Push({Var: "EnableClipDict",     Name: "クリップボード辞書"})
+    specs.Push({Var: "EnableRadialMenu",   Name: "ラジアルメニュー"})
     return specs
 }
 

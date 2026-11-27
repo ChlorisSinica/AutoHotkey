@@ -31,6 +31,8 @@ SetBatchLines, -1
 #Include %A_ScriptDir%\Plugins\MouseWheel.ahk
 #Include %A_ScriptDir%\Plugins\MouseGesture.ahk
 #Include %A_ScriptDir%\Plugins\MouseGestureMap.ahk
+#Include %A_ScriptDir%\Plugins\RadialMenu.ahk
+#Include %A_ScriptDir%\Plugins\RadialMenuSettings.ahk
 #Include %A_ScriptDir%\Plugins\PowerPoint.ahk
 #Include %A_ScriptDir%\Plugins\WoWsProfile.ahk
 #Include %A_ScriptDir%\Plugins\WindowManager.ahk
@@ -53,6 +55,7 @@ global EnableBrowser              := 0
 global EnablePPT                  := 0
 global EnableExcel                := 0
 global EnableClipDict             := 1
+global EnableRadialMenu           := 1
 global EnableMouseCursorMode      := 0
 global MouseBtn_XB1SuppressSingle := false
 global MouseBtn_XB2SuppressSingle := false
@@ -230,7 +233,7 @@ MouseBtn_ResetState() {
     ^+#2::      MoveWindowRatio("A", 0.003, 0.216, 0.404, 0.766)
     ^+#3::      MoveWindowRatio("A", 0.003, 0.240, 0.456, 0.742)
     ^+#8::      MoveWindowMaxHeightKeepWidth("A", "Bottom")
-    ^#F11::     OpenMoveExplorer(profilePath . "\Downloads", 0.180, 0.000, 0.320, 1.000)
+    ^#F11::     OpenDownloadsExplorer()
     ^#F12::     OpenVSCode()
     ^+#F12::    Reload
 
@@ -371,6 +374,19 @@ MouseBtn_ResetState() {
 #If (ClipReplace_GuiHwnd && WinActive("ahk_id " . ClipReplace_GuiHwnd))
     ^Enter::    ClipReplace_Paste()
 #If
+
+; ==========================================================
+; ----- Radial Menu -----
+; ==========================================================
+; 修飾キー無しの中ボタンだけを使う (Ctrl/Shift+中クリックはそのまま)。F15 & MButton は組み合わせ側が優先。
+; 押した / 離したは記録だけで、メニューと通常クリックはタイマーで処理する (Moonlight の注入入力にも対応)。
+#If (EnableRadialMenu && RadialMenu_CanOpen())
+    $MButton::      RadialMenu_OnButtonDown()
+#If
+
+; 離した入力は条件なしで記録し、そのまま通す。条件 (#If) を付けると、離すたびに
+; マウスフックが本体スレッドの判定を待つため、本体が忙しいとカーソルがカクつく。
+~MButton Up::   RadialMenu_OnButtonUp()
 
 ; ==========================================================
 ; ----- Mouse Gesture -----

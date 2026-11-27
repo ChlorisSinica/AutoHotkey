@@ -19,10 +19,7 @@ CopyPlainText() {
         if !ClipboardWrite(empty)
             return false
         cleared := true
-        ; Terminal copy uses Ctrl+Shift+C; never send Ctrl+C as an interrupt there.
-        keys := (WinActive("ahk_exe WindowsTerminal.exe") || WinActive("ahk_class ConsoleWindowClass")
-            || WinActive("ahk_exe mintty.exe")) ? "^+c" : "^c"
-        SendInput, % keys
+        SendInput, % Clipboard_CopyKeys()
         ClipWait, 1
         if (ErrorLevel)
             return false
@@ -36,6 +33,12 @@ CopyPlainText() {
             ClipboardWrite(saved)
         busy := false
     }
+}
+
+; Terminal copy uses Ctrl+Shift+C; never send Ctrl+C as an interrupt there.
+Clipboard_CopyKeys() {
+    return (WinActive("ahk_exe WindowsTerminal.exe") || WinActive("ahk_class ConsoleWindowClass")
+        || WinActive("ahk_exe mintty.exe")) ? "^+c" : "^c"
 }
 
 Clipboard_KeepText() {

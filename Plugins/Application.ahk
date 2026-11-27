@@ -45,6 +45,10 @@ Emergency_ReleaseAllInputs() {
         MG_ResetState()
         actions.Push("MouseGesture")
     }
+    if IsFunc("RadialMenu_ResetState") {
+        RadialMenu_ResetState()
+        actions.Push("RadialMenu")
+    }
     if IsFunc("Cursor_StopContinuous") {
         Cursor_StopContinuous()
         actions.Push("CursorMove")
@@ -348,6 +352,12 @@ OpenMoveExplorer(path, xr, yr, wr, hr) {
     Run, explorer.exe "%path%"
     WinWaitActive, ahk_class CabinetWClass, , 3
     MoveWindowRatio("A", xr, yr, wr, hr)
+}
+
+; Ctrl+Win+F11 とラジアルメニューから使う
+OpenDownloadsExplorer() {
+    global profilePath
+    OpenMoveExplorer(profilePath . "\Downloads", 0.180, 0.000, 0.320, 1.000)
 }
 
 FindVSCodeWindowForPath(targetPath) {
