@@ -2237,6 +2237,14 @@ SUI_SnapshotCheckStates() {
         _SUI_CheckStateMap[itemID] := SUI_IsItemChecked(itemID) ? 1 : 0
 }
 
+; タスクマネージャーのスタートアップ一覧は .ahk からアイコンを取れず白紙になるため、
+; ショートカットに AutoHotkey のアイコンを指定する
+Startup_CreateShortcut() {
+    Global StartupShortcutPath, TargetScriptPath
+    FileCreateShortcut, %TargetScriptPath%, %StartupShortcutPath%, %A_ScriptDir%,,, %A_AhkPath%,, 1
+    return (ErrorLevel = 0)
+}
+
 Startup_Toggle(ItemName, ItemPos := "", MenuName := "") {
     Global StartupShortcutPath, TargetScriptPath
     if (ItemName = "")
@@ -2258,8 +2266,7 @@ Startup_Toggle(ItemName, ItemPos := "", MenuName := "") {
     }
     Else
     {
-        FileCreateShortcut, %TargetScriptPath%, %StartupShortcutPath%, %A_ScriptDir%
-        if (ErrorLevel = 0) {
+        if (Startup_CreateShortcut()) {
             Menu, Tray, Check, %ItemName%
             MsgBox, 64, 設定変更, スタートアップに登録しました。
         } else {

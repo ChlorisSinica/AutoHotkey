@@ -11,7 +11,7 @@ try {
         Grid_LoadConfig(A_Args[2])
         TestEqual(GridModeIndex, 2, "fresh process restored index")
         TestEqual(GRID_ROWS, 3, "fresh process restored rows")
-        TestEqual(GRID_COLS, 4, "fresh process restored cols")
+        TestEqual(GRID_COLS, 2, "fresh process restored cols")
         ExitApp, 0
     }
     TestModePersistence()
@@ -39,8 +39,8 @@ TestModePersistence() {
         Grid_ToggleMode()
         ToolTip
         IniRead, saved, %testPath%, WindowGrid, Mode
-        if (saved != "3x4")
-            throw Exception("toggle must immediately persist 3x4")
+        if (saved != "3x2")
+            throw Exception("toggle must immediately persist 3x2")
         command := Chr(34) . A_AhkPath . Chr(34) . " /ErrorStdOut /CP65001 "
             . Chr(34) . A_ScriptFullPath . Chr(34) . " --check-persisted " . Chr(34) . testPath . Chr(34)
         RunWait, %command%,, Hide UseErrorLevel
@@ -58,7 +58,7 @@ TestModePersistence() {
         TestEqual(GRID_ROWS, 2, "toggle wraps and persists 2x2")
         IniRead, kept, %testPath%, OtherSetting, Keep
         TestEqual(kept, 7, "unrelated setting preserved")
-        for _, invalid in ["garbage", "99x99", "3x3", "3x2"] {
+        for _, invalid in ["garbage", "99x99", "3x3", "3x4"] {
             IniWrite, %invalid%, %testPath%, WindowGrid, Mode
             Grid_LoadConfig(testPath)
             TestEqual(GRID_ROWS, 2, "invalid mode falls back")
