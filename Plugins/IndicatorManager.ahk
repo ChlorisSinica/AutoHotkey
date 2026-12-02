@@ -1867,7 +1867,7 @@ SUI_InitHelpData() {
     h.Push(SUI_HelpItem("Ctrl+Alt+J/L/I/K", "左/右/上/下揃え", "SetLeft() / SetRight() / SetTop() / SetBottom()", pptWhen, "", "^!l::", 1, 3, mainFile))
     h.Push(SUI_HelpItem("Ctrl+Alt+U/O", "水平/垂直中央揃え", "SetHorizontalCenter() / SetVerticalCenter()", pptWhen, "", "^!u::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Ctrl+Alt+M", "水平等間隔", "SetHorizontalSpacer()", pptWhen, "", "^!m::", 1, 1, mainFile))
-    h.Push(SUI_HelpItem("Ctrl+Alt+.", "垂直等間隔", "SetVerticalSpace()", pptWhen, "", "^!.::", 1, 1, mainFile))
+    h.Push(SUI_HelpItem("Ctrl+Alt+.", "垂直等間隔", "SetVerticalSpace()", pptWhen, "", "^!sc034::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Ctrl+Alt+G", "グループ化", "GroupSet()", pptWhen, "", "^!g::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Ctrl+Shift+Alt+G", "グループ解除", "GroupRelease()", pptWhen, "", "^+!g::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Ctrl+Alt+H", "前面へ", "SetFront()", pptWhen, "", "^!h::", 1, 1, mainFile))

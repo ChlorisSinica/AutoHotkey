@@ -68,44 +68,54 @@ PPT_AlignRelTo(shp) {
     return 0
 }
 
+; 整列・等間隔が呼ばれたことと選択数を記録する (効かないときに、キーが届いていないのか
+; 選択の都合で動かないのかを切り分けるため)。選択が無ければ false
+PPT_LogArrange(name, shp) {
+    count := ""
+    if shp
+        try count := shp.Count
+    PPT_SpacingLog("arrange", "command=" . name . " selected=" . (shp ? count : "none"))
+    return shp ? true : false
+}
+
 PPT_SetLeft() {
     shp := PPT_GetSelectedShapes()
-    if shp
+    if PPT_LogArrange("align_left", shp)
         try shp.Align(0, PPT_AlignRelTo(shp))
 }
 PPT_SetRight() {
     shp := PPT_GetSelectedShapes()
-    if shp
+    if PPT_LogArrange("align_right", shp)
         try shp.Align(2, PPT_AlignRelTo(shp))
 }
 PPT_SetTop() {
     shp := PPT_GetSelectedShapes()
-    if shp
+    if PPT_LogArrange("align_top", shp)
         try shp.Align(3, PPT_AlignRelTo(shp))
 }
 PPT_SetBottom() {
     shp := PPT_GetSelectedShapes()
-    if shp
+    if PPT_LogArrange("align_bottom", shp)
         try shp.Align(5, PPT_AlignRelTo(shp))
 }
 PPT_SetHorizontalCenter() {
     shp := PPT_GetSelectedShapes()
-    if shp
+    if PPT_LogArrange("align_center", shp)
         try shp.Align(1, PPT_AlignRelTo(shp))
 }
 PPT_SetVerticalCenter() {
     shp := PPT_GetSelectedShapes()
-    if shp
+    if PPT_LogArrange("align_middle", shp)
         try shp.Align(4, PPT_AlignRelTo(shp))
 }
 PPT_SetHorizontalSpacer() {
     shp := PPT_GetSelectedShapes()
-    if shp
+    if PPT_LogArrange("distribute_horizontal", shp)
         try shp.Distribute(0, 0)
 }
 PPT_SetVerticalSpace() {
     shp := PPT_GetSelectedShapes()
-    if shp
+    if PPT_LogArrange("distribute_vertical", shp)
         try shp.Distribute(1, 0)
 }
 
