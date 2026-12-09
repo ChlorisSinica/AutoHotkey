@@ -24,6 +24,7 @@ SetBatchLines, -1
 #Include %A_ScriptDir%\Plugins\Clipboard.ahk
 #Include %A_ScriptDir%\Plugins\ClipReplace.ahk
 #Include %A_ScriptDir%\Plugins\TypeText.ahk
+#Include %A_ScriptDir%\Plugins\SnipMode.ahk
 #Include %A_ScriptDir%\Plugins\Browser.ahk
 #Include %A_ScriptDir%\Plugins\GetAuth.ahk
 #Include %A_ScriptDir%\Plugins\Hotstring.ahk
@@ -281,6 +282,15 @@ MouseBtn_ResetState() {
     $sc07D::        SendInput, {F18}  ; Send JIS yen/backslash through Moonlight
     $+sc07D::       SendInput, {F19}  ; Send JIS Shift+yen/backslash through Moonlight
 #If
+
+; Win+Shift+S の切り取り画面で、数字キーで切り取りモードを選ぶ (EnableOthers は関数内で確認)
+; #If 式にすると数字を打つたびに式の評価が挟まるため、#IfWinActive で書く
+#IfWinActive ahk_group SnipOverlayGroup
+    $1::            SnipMode_Select(1)  ; 四角形
+    $2::            SnipMode_Select(2)  ; ウィンドウ
+    $3::            SnipMode_Select(3)  ; 全画面表示 (選んだ時点で撮影)
+    $4::            SnipMode_Select(4)  ; フリーフォーム
+#IfWinActive
 
 #If WoWs_CanUseManageNHold()
     vk1C & z::      WoWs_ToggleNHold()

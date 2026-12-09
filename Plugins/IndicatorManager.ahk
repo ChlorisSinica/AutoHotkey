@@ -1854,6 +1854,7 @@ SUI_InitHelpData() {
     h.Push(SUI_HelpItem("Win+Ctrl+Alt+Delete", "CapsLock ON", "CapsLock_SetState(true)", othersWhen, "", "^!#Delete::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Ctrl+Shift+C", "プレーンテキストコピー", "CopyPlainText()", "常時", "選択内容をコピーしHTML・RTF書式を除去。コピー失敗時は元の内容を復元", "$^+c::", 1, 1, mainFile))
     h.Push(SUI_HelpItem("Ctrl+Shift+Alt+P", "登録文字列をキー入力", "TypeText_Open()", "常時", "貼り付け禁止のパスワード欄向け。内容はDPAPIで暗号化して保存。入力中は Typing...、完了で Typing complete をツールチップで表示", "^+!p::", 0, 1, mainFile))
+    h.Push(SUI_HelpItem("1 / 2 / 3 / 4", "切り取りモード (四角形 / ウィンドウ / 全画面 / フリーフォーム)", "SnipMode_Select(n)", othersWhen . " かつ Win+Shift+S の切り取り画面", "画面上部の切り取りモードを数字キーで選ぶ (UI Automation)。全画面は選んだ時点で全モニターを撮影", "SnipMode_Select(1)", 2, 4, mainFile))
     d["EnableOthers"] := h
 
     h := []
