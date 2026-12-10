@@ -5,6 +5,7 @@
 
 # Logs
 *.log
+logs/
 
 # Backup files
 *.bak
