@@ -1735,7 +1735,7 @@ SUI_InitHelpData() {
     HotkeyRegistry_AddItem(registry, "EnableNavLayer", "変換 + P", "ペイント起動", "Nav_OpenWithMspaint()", "常時", "", "vk1C & p::Nav_OpenWithMspaint()", 1, 1, mainFile)
     HotkeyRegistry_AddItem(registry, "EnableNavLayer", "変換 + Ctrl + P", "選択ファイルをペイントで開く", "Nav_OpenWithMspaint()", "常時 かつ Ctrl 押下", "", "vk1C & p::Nav_OpenWithMspaint()", 1, 1, mainFile)
     HotkeyRegistry_AddItem(registry, "EnableNavLayer", "変換 + M / .", "PageDown / PageUp", "Nav_PageUp() / Nav_PageDown()", "常時 (Mouse モードではスクロールに変化)", "", "vk1C & m::Nav_PageUp()", 1, 1, mainFile)
-    HotkeyRegistry_AddItem(registry, "EnableNavLayer", "変換 + T", "日時挿入 (yyyy/MM/dd (ddd) HH:mm)", "Nav_InsertDateTimeStamp()", navWhen, "", "vk1C & t::Nav_InsertDateTimeStamp()", 1, 1, mainFile)
+    HotkeyRegistry_AddItem(registry, "EnableNavLayer", "変換 + T", "日時挿入 (yyyy/MM/dd (ddd) HH:mm)", "Nav_InsertDateTimeStamp()", navWhen, "IME が全角入力でも半角で入る (入力中だけ IME をオフ)", "vk1C & t::Nav_InsertDateTimeStamp()", 1, 1, mainFile)
     HotkeyRegistry_AddItem(registry, "EnableMouseEmu", "変換 + `;", "Mouse/Keyboard Cursor 切替", "Cursor_ToggleModeHotkey()", toggleWhen, "両方 ON のときのみ切替可能", "vk1C & sc027::Cursor_ToggleModeHotkey()", 1, 1, mainFile)
     HotkeyRegistry_AddItem(registry, "EnableMouseEmu", "変換 + I/J/K/L", "カーソル連続移動 (↑←↓→)", "Cursor_MoveHotkeyDown()", mouseModWhen, "長押しで加速", "vk1C & i::Cursor_MoveHotkeyDown()", 1, 4, mainFile)
     HotkeyRegistry_AddItem(registry, "EnableMouseEmu", "変換 + Ctrl + I/J/K/L", "カーソルジャンプ", "Cursor_MoveHotkeyJump()", mouseModWhen, "JumpDistance 分を一気に移動", "vk1C & i::Cursor_MoveHotkeyJump()", 1, 8, mainFile)

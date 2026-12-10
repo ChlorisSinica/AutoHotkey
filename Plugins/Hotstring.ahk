@@ -208,7 +208,55 @@ IME_ToJapanese() {
 
 InsertDateTime(fmt) {
     FormatTime, TimeString,, %fmt%
-    SendInput, {Text}%TimeString%
+    IME_SendTextDirect(TimeString)
+}
+
+; 文字列を IME に変換させずに入力する (IME が全角入力でも半角のまま入る)。
+; {Text} は文字を Unicode のまま送るが、アプリによっては IME オン時に全角や未確定文字になるため、
+; IME がオンなら送る間だけオフにする (Ctrl+Shift+Alt+P の TypeText_Send と同じ考え方)。
+;  - オフはウィンドウメッセージで送る。入力先が処理してから戻るので、文字より先に必ず効く
+;  - オンは IME オンキー (vk16) を文字の後ろに並べて送る。メッセージで戻すと、入力先が
+;    文字を処理する前に IME が戻って変換されることがある
+;  - Microsoft IME はオンキーでひらがなに戻るので、オンになったのを確かめてから元の入力モード
+;    (全角英数など) に戻す。オンになった時点で、先に並べた文字の処理も終わっている
+IME_SendTextDirect(text) {
+    activeHwnd := 0
+    hwnd := IME_GetTargetHwnd(activeHwnd)
+    if (IME_GetVerifiedOpenStatus(hwnd, activeHwnd) != 1) {
+        SendInput, {Text}%text%
+        return
+    }
+    convMode := IME_SendControl(hwnd, 0x0001)         ; IMC_GETCONVERSIONMODE
+    IME_SendControl(hwnd, 0x0006, 0)                  ; IMC_SETOPENSTATUS: オフ
+    if (IME_GetVerifiedOpenStatus(hwnd, activeHwnd) = 1)
+        SendInput, {vk1A}                             ; メッセージでオフにならない入力先向け
+    SendInput, {Text}%text%
+    SendInput, {vk16}
+    ; Microsoft IME は数十 ms でオンになる。Mozc はオンキーが効かないため、文字の処理が
+    ; 終わる時間を見込んで待ってからメッセージでオンにする
+    deadline := A_TickCount + 300
+    while (IME_GetVerifiedOpenStatus(hwnd, activeHwnd) != 1) {
+        if (A_TickCount >= deadline) {
+            IME_SendControl(hwnd, 0x0006, 1)          ; オンキーが効かない IME 向け
+            break
+        }
+        Sleep, 10
+    }
+    if (convMode != "")
+        IME_SendControl(hwnd, 0x0002, convMode)       ; IMC_SETCONVERSIONMODE
+}
+
+; 入力先の既定 IME ウィンドウに WM_IME_CONTROL を送り、結果を返す (送れなければ "")
+IME_SendControl(hwnd, command, value := 0) {
+    imeHwnd := hwnd ? DllCall("imm32\ImmGetDefaultIMEWnd", "Ptr", hwnd, "Ptr") : 0
+    if !imeHwnd
+        return ""
+    prevDetectHiddenWindows := A_DetectHiddenWindows
+    DetectHiddenWindows, On
+    SendMessage, 0x0283, %command%, %value%,, ahk_id %imeHwnd%
+    result := ErrorLevel
+    DetectHiddenWindows, %prevDetectHiddenWindows%
+    return (result = "FAIL") ? "" : result
 }
 
 Manage_N_Hold(Command, autoOffMs := 0, sourceLabel := "") {
