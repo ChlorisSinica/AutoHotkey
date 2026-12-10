@@ -4342,7 +4342,13 @@ class UIA_TextRangeArray extends UIA_Base {
 	On subsequent calls of UIA_Interface(), the previously created UIA interface object is returned to avoid multiple connections being made. To bypass this, specify a maxVersion
 	Note that a new UIA_Interface object can't be created with the "new" keyword. 
 */
-UIA_Interface(maxVersion:="", activateScreenReader:=1) {
+; Local change: the upstream default activateScreenReader:=1 turns on Windows' system-wide
+; "screen reader in use" flag at the first call and clears it only when AHK exits. While
+; the flag is on, new PowerShell sessions start PSReadLine in screen reader mode (no
+; inline predictions, no syntax colors), and Chromium apps run full accessibility.
+; Chromium content is still reachable: ElementFromHandle etc. send WM_GETOBJECT to
+; turn on Chromium accessibility (ActivateChromiumAccessibility).
+UIA_Interface(maxVersion:="", activateScreenReader:=0) {
 	local max, uiaBase, e 
 	static uia := "", cleanup := ""
 	if (IsObject(uia) && (maxVersion == ""))

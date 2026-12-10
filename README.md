@@ -164,6 +164,7 @@ BracketWrap 廃止に伴い、`Lib/UiaMonitor/` は repo から削除しまし�
 ## Appendix
 
 - `Lib\UIA_Interface.ahk` and `Lib\UIA_Browser.ahk` are UI Automation dependency libraries.
+- Local change in `UIA_Interface()`: `activateScreenReader` defaults to `0` (upstream default is `1`). With `1`, the first UIA call turns on Windows' "screen reader in use" flag until AHK exits, and PowerShell tabs opened meanwhile lose PSReadLine predictions and colors. Keep it `0` when updating the library.
 - In `#Include` files, avoid top-level labels followed by a bare `return`.
 - Included files are effectively inlined into `main.ahk`, so auto-execute can fall into that label body and stop early at `return`.
 - Also avoid top-level hotkeys, hotstrings, and `#If` hotkey blocks in `#Include` files when later startup lines in `main.ahk` still need to run.
